@@ -44,7 +44,7 @@
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-300">
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-300 flex flex-col">
 
   <!-- Header -->
   <header class="sticky top-0 z-30 glass bg-white/80 dark:bg-slate-900/80 border-b border-slate-200/80 dark:border-slate-800/80">
@@ -85,7 +85,7 @@
   </header>
 
   <!-- Main Content -->
-  <main class="max-w-5xl mx-auto px-4 py-6 space-y-5">
+  <main class="max-w-5xl mx-auto px-4 py-6 space-y-5 flex-1 w-full">
 
     <!-- Stats Row -->
     <section class="grid grid-cols-3 gap-3 sm:gap-4">
@@ -158,6 +158,13 @@
 
   </main>
 
+  <!-- Footer -->
+  <footer class="mt-8 border-t border-slate-200/80 dark:border-slate-800/80 bg-white/60 dark:bg-slate-900/60 py-4 text-center">
+    <p class="text-xs font-bold text-slate-500 dark:text-slate-400">
+      تصميم وتطوير: <span class="text-indigo-600 dark:text-indigo-400 font-extrabold">ميار محمد</span> &copy; 2026 | مدرسة باقور الثانوية المشتركة
+    </p>
+  </footer>
+
   <!-- Add / Edit Modal -->
   <div id="studentModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
     <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-2xl max-h-[92vh] overflow-y-auto">
@@ -218,6 +225,8 @@
     const THEME_KEY = 'baqour_school_theme';
     const TEMPLATE_KEY = 'baqour_school_msg_template';
 
+    const MANAGER_SIGNATURE = `\n\nمدير المدرسة: خالد محمود توفيق\nموبايل: 01112915996`;
+
     const DEFAULT_STUDENTS = [
       { id: '1', name: 'ميار محمد', track: 'هندسة', phone: '01012345678', phone2: '', notifiedDate: null },
       { id: '2', name: 'ملك أحمد', track: 'طب', phone: '01123456789', phone2: '01298765432', notifiedDate: null },
@@ -249,16 +258,16 @@
       if (type === 'summon') {
         return `تحية طيبة من إدارة مدرسة باقور الثانوية المشتركة،
 برجاء الحضور إلى المدرسة للاطلاع على ما صدر من الطالب/ة (${s.name}) - (${s.track}) - ومناقشة الأمر مع إدارة المدرسة.
-تاريخ الإشعار: ${dateStr}.`;
+تاريخ الإشعار: ${dateStr}.${MANAGER_SIGNATURE}`;
       }
       if (type === 'board') {
         return `تحية طيبة من إدارة مدرسة باقور الثانوية المشتركة،
 نرجو من حضراتكم التكرم بالحضور غداً للاجتماع المقرر بخصوص مجلس الأمناء.
-حضوركم محل تقديرنا.`;
+حضوركم محل تقديرنا.${MANAGER_SIGNATURE}`;
       }
       return `تحية طيبة من إدارة مدرسة باقور الثانوية المشتركة،
 نود إبلاغكم بغياب الطالب/ة (${s.name}) - (${s.track}) - اليوم الموافق ${dateStr}.
-نرجو الاطمئنان والتواصل مع الإدارة عند الحاجة.`;
+نرجو الاطمئنان والتواصل مع الإدارة عند الحاجة.${MANAGER_SIGNATURE}`;
     }
 
     function saveTemplateChoice() {

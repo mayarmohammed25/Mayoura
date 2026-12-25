@@ -3,6 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="راسلني" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
   <title>نظام متابعة وإبلاغ الغياب | مدرسة باقور الثانوية المشتركة</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -65,6 +72,12 @@
       </div>
 
       <div class="flex items-center gap-2">
+        <!-- Install App Button (PWA) -->
+        <button id="installBtn" onclick="installPWA()" title="تثبيت التطبيق على جهازك"
+          class="hidden px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-md flex items-center gap-1 transition-all active:scale-95">
+          <span>📲</span><span>تثبيت</span>
+        </button>
+
         <!-- Theme Toggle -->
         <button id="themeToggle" title="تبديل الوضع الليلي / النهاري"
           class="w-10 h-10 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center transition-all text-lg">
@@ -116,6 +129,8 @@
         <option value="absence">إشعار غياب طالب/ة</option>
         <option value="summon">استدعاء ولي أمر (لمناقشة ما صدر من الطالب)</option>
         <option value="board">دعوة لاجتماع مجلس الأمناء غداً</option>
+        <option value="leave">إذن خروج طالب/ة من المدرسة</option>
+        <option value="attend_tomorrow">ضرورة حضور الطالب/ة غداً للأهمية</option>
       </select>
     </section>
 
@@ -264,6 +279,16 @@
         return `تحية طيبة من إدارة مدرسة باقور الثانوية المشتركة،
 نرجو من حضراتكم التكرم بالحضور غداً للاجتماع المقرر بخصوص مجلس الأمناء.
 حضوركم محل تقديرنا.${MANAGER_SIGNATURE}`;
+      }
+      if (type === 'leave') {
+        return `تحية طيبة من إدارة مدرسة باقور الثانوية المشتركة،
+نود إبلاغكم بأنه تم السماح للطالب/ة (${s.name}) - (${s.track}) - بالخروج من المدرسة اليوم الموافق ${dateStr} بناءً على إذن رسمي من الإدارة.
+نرجو الاطمئنان والتواصل عند الحاجة.${MANAGER_SIGNATURE}`;
+      }
+      if (type === 'attend_tomorrow') {
+        return `تحية طيبة من إدارة مدرسة باقور الثانوية المشتركة،
+برجاء ضرورة حضور الطالب/ة (${s.name}) - (${s.track}) - غداً إلى المدرسة للأهمية.
+نرجو الالتزام والتواصل مع الإدارة عند الحاجة.${MANAGER_SIGNATURE}`;
       }
       return `تحية طيبة من إدارة مدرسة باقور الثانوية المشتركة،
 نود إبلاغكم بغياب الطالب/ة (${s.name}) - (${s.track}) - اليوم الموافق ${dateStr}.
@@ -627,6 +652,38 @@
     initTheme();
     loadStudents();
     render();
+  </script>
+  <script>
+    // PWA Service Worker Registration
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    // PWA Install Prompt Handling
+    let deferredPrompt;
+    const installBtn = document.getElementById('installBtn');
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      if (installBtn) installBtn.classList.remove('hidden');
+    });
+
+    function installPWA() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(() => {
+        deferredPrompt = null;
+        if (installBtn) installBtn.classList.add('hidden');
+      });
+    }
+
+    window.addEventListener('appinstalled', () => {
+      if (installBtn) installBtn.classList.add('hidden');
+      if (typeof showToast === 'function') showToast('تم تثبيت التطبيق على جهازك بنجاح! 🎉');
+    });
   </script>
 </body>
 </html>
